@@ -1,10 +1,4 @@
-"""Settings for the EWS dashboard (Stage H/I).
-Secrets and machine-specific paths come from environment variables, so nothing private is stored in a file:
-  EWS_DB_PASSWORD      password of the PostgreSQL user (optional: if unset, you are asked when a command starts)
-  EWS_DB_NAME / EWS_DB_USER / EWS_DB_HOST / EWS_DB_PORT   optional (defaults: ews / postgres / localhost / 5432)
-  GDAL_LIBRARY_PATH    full path of the GDAL DLL on Windows (set in ews_env.bat)
-  GEOS_LIBRARY_PATH    optional, only if Django cannot find GEOS by itself
-"""
+
 import getpass
 import os
 import sys
