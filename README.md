@@ -19,6 +19,12 @@ An end-to-end spatiotemporal **Epidemic Early Warning System (EWS)** for dengue 
 - **Sri Lanka (Ministry of Health / `denguedatahub`):** Weekly dengue surveillance across 25 districts (validated on 2020–2021, 104 weeks).
 
 ---
+## Authors
+
+- **Aung Ko Min** ([@AungKoMin200](https://github.com/AungKoMin200))
+- **Lin Phone Myat** ([@LinPhoneMyat](https://github.com/Ricardo-bin)) 
+
+*Developed as a Capstone Project at Lovely Professional University (LPU).*
 
 ## Project Structure
 
