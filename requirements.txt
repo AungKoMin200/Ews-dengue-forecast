@@ -1,0 +1,16 @@
+pandas
+numpy
+pyyaml
+statsmodels
+scikit-learn
+lightgbm
+pyarrow
+geopandas
+libpysal
+esda
+xarray
+cdsapi
+scipy
+django
+djangorestframework
+psycopg[binary]

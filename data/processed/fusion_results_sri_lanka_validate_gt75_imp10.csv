@@ -1,0 +1,15 @@
+period,group,variant,param,n_units,n_episodes,sensitivity,false_alarms_per_unit_year,median_lead_weeks,share_early,fa_reduction_pct,sens_cost_pp,lead_change_weeks
+validate,high_volume,forecast_only,1.0,22,45,0.4666666666666667,0.022805944055944057,0.0,0.0,,,
+validate,high_volume,ears_only,C1>4.0,22,45,0.37777777777777777,0.9806555944055944,0.0,0.4117647058823529,,,
+validate,high_volume,ears_plus_cusum,"k=1.0,h=3",22,45,0.4,0.9806555944055944,0.0,0.4444444444444444,,,
+validate,high_volume,full_confirmed,alert & spatial,22,45,0.022222222222222223,0.0,0.0,0.0,100.0,37.777777777777786,0.0
+validate,high_volume,tier_watch_or_higher,,22,45,0.9333333333333333,2.463041958041958,0.0,0.40476190476190477,,,
+validate,high_volume,tier_alert_or_higher,,22,45,0.4,0.9806555944055944,0.0,0.4444444444444444,,,
+validate,high_volume,tier_confirmed,,22,45,0.022222222222222223,0.0,0.0,0.0,,,
+validate,sparse,forecast_only,1.0,3,5,0.8,0.0,-1.0,0.0,,,
+validate,sparse,ears_only,C1>4.0,3,5,0.4,0.0,0.0,0.0,,,
+validate,sparse,ears_plus_cusum,"k=1.0,h=3",3,5,0.4,0.0,0.0,0.0,,,
+validate,sparse,full_confirmed,alert & spatial,3,5,0.0,0.0,,,,40.0,
+validate,sparse,tier_watch_or_higher,,3,5,1.0,0.8362179487179487,0.0,0.0,,,
+validate,sparse,tier_alert_or_higher,,3,5,0.4,0.0,0.0,0.0,,,
+validate,sparse,tier_confirmed,,3,5,0.0,0.0,,,,,

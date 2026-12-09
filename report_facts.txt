@@ -1,0 +1,196 @@
+=== GBM MODEL ===
+"""Pooled direct multi-step gradient-boosted forecaster (one model per horizon).
+Target: log1p(cases at t+h). Intervals: validation-residual quantiles."""
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingRegressor
+
+BASE = [f"y_lag{k}" for k in range(8)] + ["y_roll4", "y_roll8", "nbr_lag0", "nbr_roll4",
+                                          "woy_sin", "woy_cos", "unit_level"]
+GRID = [dict(max_depth=4, learning_rate=0.05, max_iter=300, min_samples_leaf=50),
+        dict(max_depth=6, learning_rate=0.05, max_iter=300, min_samples_leaf=100),
+        dict(max_depth=None, max_leaf_nodes=15, learning_rate=0.03, max_iter=500, min_samples_leaf=100),
+        dict(max_depth=8, learning_rate=0.1, max_iter=150, min_samples_leaf=200)]
+
+
+def feature_cols(h):
+    return BASE + [f"tgt_sin_h{h}", f"tgt_cos_h{h}"]
+
+
+def add_horizon_features(f):
+    for h in (1, 2, 3, 4):
+        woy = (f.week_start + pd.Timedelta(weeks=h)).dt.isocalendar().week.astype(float)
+        f[f"tgt_sin_h{h}"] = np.sin(2 * np.pi * woy / 52.18)
+        f[f"tgt_cos_h{h}"] = np.cos(2 * np.pi * woy / 52.18)
+    return f
+
+
+def fit(train, h, params, seed=0):
+    cols = feature_cols(h)
+    m
+=== MODELS.PY ===
+"""Database tables from plan section 8 (PostGIS)."""
+from django.contrib.gis.db import models
+
+
+class AdminUnit(models.Model):
+    """A municipality (Brazil) or district (Sri Lanka). geom is stored as WGS 84 (SRID 4326) with a GIST index.
+    Brazilian boundaries come in SIRGAS 2000, which differs from WGS 84 by less than a metre; it is not reprojected."""
+    country = models.CharField(max_length=20, db_index=True)
+    level = models.PositiveSmallIntegerField(default=2)
+    code = models.CharField(max_length=40)
+    name = models.CharField(max_length=120)
+    region = models.CharField(max_length=80, blank=True)          # Brazilian state abbreviation
+    geom = models.MultiPolygonField(srid=4326, spatial_index=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["country", "code"], name="uniq_unit_country_code")]
+        ordering = ["country", "code"]
+
+    def __str__(self):
+        return f"{self.name} ({self.code})"
+
+
+class Population(models.Model):
+    unit = models.ForeignKey(AdminUnit, on_delete=models.CASCADE, related_name="populations")
+    year = models.PositiveSmallIntegerField()
+    value = models.FloatField()
+    source = models.CharField(max_length=120, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["unit", "year"], name="uniq_population_unit_year")]
+
+
+class WeeklyCases(models.Model):
+    unit = models.ForeignKey(AdminUnit, on_delete=models.CASCADE, related_name="weekly")
+    week_start = models.DateField()                                # Monday of the week (Step 2 convention)
+    disease = models.CharField(max_length=20, default="dengue")
+    cases = models.FloatField()
+    case_definition = models.CharField(max_length=120, blank=True)
+    imputed = models.BooleanField(default=False)
+    source = models.CharField(max_length=120, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["unit", "week_start", "disease"], name="uniq_weekly_unit_week")]
+        indexes = [models.Index(fields=["week_start"])]
+
+
+class ModelRun(models.Model):
+    """One run of the pipeline (settings and metrics), so every forecast and alert is traceable."""
+    name = models.CharField(max_length=80)
+    country = models.CharField(max_length=20)
+    period_tag = models.CharField(max_length=20)                   # validate or final
+    parameters = models.JSONField(default=dict)
+    metrics = models.JSONField(default=list)
+    data_version = models.CharField(max_length=20, blank=True)     # hash of the weekly case file
+    git_hash = models.CharField(max_length=40, blank=True)
+    created = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.name} / {self.country} / {self.period_tag} (#{self.pk})"
+
+
+class Forecast(models.Model):
+    run = models.ForeignKey(ModelRun, on_delete=models.CASCADE, related_name="forecasts")
+    unit = models.ForeignKey(AdminUnit, on_delete=models.CASCADE, related_name="forecasts")
+    origin_week = models.DateField()
+    target_week = models.DateField()
+    horizon = models.PositiveSmallIntegerField()
+    mean = models.FloatField()
+    lower = models.FloatField(null=True)                           # 90% band from validation residual quantiles
+    upper = models.FloatField(null=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["run", "unit", "target_week"])]
+
+
+class AlertEvent(models.Model):
+    """A non-Normal unit-week. Normal weeks are not stored; a unit-week without a row is Normal."""
+    LEVELS = [("Watch", "Watch"), ("Alert", "Alert"), ("Confirmed", "Confirmed")]
+    run = models.ForeignKey(ModelRun, on_delete=models.CASCADE, related_name="alerts")
+    unit = models.ForeignKey(AdminUnit, on_delete=models.CASCADE, related_name="alerts")
+    week_start = models.DateField()
+    level = models.CharField(max_length=10, choices=LEVELS)
+    group = models.CharField(max_length=20)                        # high_volume or sparse
+    cases = models.FloatField()
+    spatially_confirmed = models.BooleanField(default=False)
+    ears_c1 = models.FloatField(null=True)
+    ears_c2 = models.FloatField(null=True)
+    ears_c3 = models.FloatField(null=True)
+    cusum_score = models.FloatField(null=True)
+    moran_quadrant = models.PositiveSmallIntegerField(null=True)   # 1 HH, 2 LH, 3 LL, 4 HL, 0 not computed
+    moran_p = models.FloatField(null=True)
+    evidence = models.JSONField(default=dict)                      # full evidence record (plan R6)
+
+    class Meta:
+        indexes = [models.Index(fields=["run", "week_start"]), models.Index(fields=["run", "unit", "week_start"])]
+
+=== CSV METRICS ===
+
+--- data/processed\paper_forecast_errors_brazil_validate_imp10.csv ---
+  horizon  unit_weeks       MAE      RMSE       R2  persistence_MAE  persistence_RMSE
+       1       26728  9.044238 54.643930 0.795474         6.773384         25.370789
+       2       26728 10.734418 57.916114 0.770246        10.376085         43.284336
+       3       26728 12.291522 64.208284 0.717612        13.768632         59.779410
+       4       26728 13.639802 68.515488 0.678455        17.081974         74.997690
+
+--- data/processed\paper_forecast_errors_sri_lanka_validate_imp10.csv ---
+  horizon  unit_weeks       MAE      RMSE       R2  persistence_MAE  persistence_RMSE
+       1        2600  7.093491 18.507202 0.803222         7.318077         18.669051
+       2        2600  8.444513 21.651708 0.730673         9.407308         23.310092
+       3        2600 10.188659 25.998030 0.611692        11.973846         28.916232
+       4        2600 10.994481 26.558393 0.594773        14.156154         34.945452
+
+--- data/processed\paper_metrics_brazil_validate_imp10.csv ---
+                          system       group  unit_weeks  outbreak_share   TP   FP   FN    TN  accuracy  precision   recall  specificity       f1  balanced_accuracy
+   forecast model, 1-week ahead         all       26728        0.128779 2374  409 1068 22877  0.944740   0.853036 0.689715     0.982436 0.762731           0.836076
+   forecast model, 1-week ahead high_volume       16744        0.126911 1466  291  659 14328  0.943263   0.834377 0.689882     0.980094 0.755281           0.834988
+   forecast model, 1-week ahead      sparse        9984        0.131911  908  118  409  8549  0.947216   0.884990 0.689446     0.986385 0.775075           0.837915
+   forecast model, 2-week ahead         all       26728        0.128779 2116  458 1326 22828  0.933254   0.822067 0.614759     0.980332 0.703457           0.797545
+   forecast model, 2-week ahead high_volume       16744        0.126911 1336  330  789 14289  0.933170   0.801921 0.628706     0.977427 0.704827           0.803066
+   forecast model, 2-week ahead      sparse        9984        0.131911  780  128  537  8539  0.933393   0.859031 0.592255     0.985231 0.701124           0.788743
+   forecast model, 3-week ahead         all       26728        0.128779 1917  455 1525 22831  0.925920   0.808179 0.556944     0.980460 0.659443           0.768702
+   forecast model, 3-week ahead high_volume       16744        0.126911 1227  346  898 14273  0.925705   0.780038 0.577412     0.976332 0.663602           0.776872
+   forecast model, 3-week ahead      sparse        9984        0.131911  690  109  627  8558  0.926282   0.863579 0.523918     0.987424 0.652174           0.755671
+   forecast model, 4-week ahead         all       26728        0.128779 1713  455 1729 22831  0.918288   0.790129 0.497676     0.980460 0.610695           0.739068
+   forecast model, 4-week ahead high_volume       16744        0.126911 1125  341 1000 14278  0.919912   0.767394 0.529412     0.976674 0.626566           0.753043
+   forecast model, 4-week ahead      sparse        9984        0.131911  588  114  729  8553  0.915565   0.837607 0.446469     0.986847 0.582467           0.716658
+    alert tier: Watch or higher         all       26728        0.128779 2592 4138  850 19148  0.813379   0.385141 0.753051     0.822297 0.509634           0.787674
+    alert tier: Watch or higher high_volume       16744        0.126911 1587 3248  538 11371  0.773889   0.328232 0.746824     0.777823 0.456034           0.762323
+    alert tier: Watch or higher      sparse        9984        0.131911 1005  890  312  7777  0.879607   0.530343 0.763098     0.897312 0.625778           0.830205
+    alert tier: Alert or higher         all       26728        0.128779 1160 1971 2282 21315  0.840878   0.370489 0.337013     0.915357 0.352959           0.626185
+    alert tier: Alert or higher high_volume       16744        0.126911  453 1293 1672 13326  0.822922   0.259450 0.213176     0.911553 0.234048           0.562365
+    alert tier: Alert or higher      sparse        9984        0.131911  707  678  610  7989  0.870994   0.510469 0.536826     0.921772 0.523316           0.729299
+          alert tier: Confirmed         all       26728        0.128779  363  191 3079 23095  0.877656   0.655235 0.105462     0.991798 0.181682           0.548630
+          alert tier: Confirmed high_volume       16744        0.126911  135  118 1990 14501  0.874104   0.533597 0.063529     0.991928 0.113541           0.527729
+          alert tier: Confirmed      sparse        9984        0.131911  228   73 1089  8594  0.883614   0.757475 0.173121     0.991577 0.281829           0.582349
+baseline: always predict Normal         all       26728        0.128779    0    0 3442 23286  0.871221        NaN 0.000000     1.000000      NaN           0.500000
+baseline: always predict Normal high_volume       16744        0.126911    0    0 2125 14619  0.873089        NaN 0.000000     1.000000      NaN           0.500000
+baseline: always predict Normal      sparse        9984        0.131911    0    0 1317  8667  0.868089        NaN 0.000000     1.000000      NaN           0.500000
+
+--- data/processed\paper_metrics_sri_lanka_validate_imp10.csv ---
+                          system       group  unit_weeks  outbreak_share  TP  FP  FN   TN  accuracy  precision   recall  specificity       f1  balanced_accuracy
+   forecast model, 1-week ahead         all        2600        0.066538 144  38  29 2389  0.974231   0.791209 0.832370     0.984343 0.811268           0.908356
+   forecast model, 1-week ahead high_volume        2288        0.066871 130  33  23 2102  0.975524   0.797546 0.849673     0.984543 0.822785           0.917108
+   forecast model, 1-week ahead      sparse         312        0.064103  14   5   6  287  0.964744   0.736842 0.700000     0.982877 0.717949           0.841438
+   forecast model, 2-week ahead         all        2600        0.066538 139  50  34 2377  0.967692   0.735450 0.803468     0.979398 0.767956           0.891433
+   forecast model, 2-week ahead high_volume        2288        0.066871 126  41  27 2094  0.970280   0.754491 0.823529     0.980796 0.787500           0.902163
+   forecast model, 2-week ahead      sparse         312        0.064103  13   9   7  283  0.948718   0.590909 0.650000     0.969178 0.619048           0.809589
+   forecast model, 3-week ahead         all        2600        0.066538 137  71  36 2356  0.958846   0.658654 0.791908     0.970746 0.719160           0.881327
+   forecast model, 3-week ahead high_volume        2288        0.066871 125  60  28 2075  0.961538   0.675676 0.816993     0.971897 0.739645           0.894445
+   forecast model, 3-week ahead      sparse         312        0.064103  12  11   8  281  0.939103   0.521739 0.600000     0.962329 0.558140           0.781164
+   forecast model, 4-week ahead         all        2600        0.066538 139  74  34 2353  0.958462   0.652582 0.803468     0.969510 0.720207           0.886489
+   forecast model, 4-week ahead high_volume        2288        0.066871 127  63  26 2072  0.961101   0.668421 0.830065     0.970492 0.740525           0.900279
+   forecast model, 4-week ahead      sparse         312        0.064103  12  11   8  281  0.939103   0.521739 0.600000     0.962329 0.558140           0.781164
+    alert tier: Watch or higher         all        2600        0.066538 143 525  30 1902  0.786538   0.214072 0.826590     0.783684 0.340071           0.805137
+    alert tier: Watch or higher high_volume        2288        0.066871 126 508  27 1627  0.766171   0.198738 0.823529     0.762061 0.320203           0.792795
+    alert tier: Watch or higher      sparse         312        0.064103  17  17   3  275  0.935897   0.500000 0.850000     0.941781 0.629630           0.895890
+    alert tier: Alert or higher         all        2600        0.066538   8  32 165 2395  0.924231   0.200000 0.046243     0.986815 0.075117           0.516529
+    alert tier: Alert or higher high_volume        2288        0.066871   5  31 148 2104  0.921766   0.138889 0.032680     0.985480 0.052910           0.509080
+    alert tier: Alert or higher      sparse         312        0.064103   3   1  17  291  0.942308   0.750000 0.150000     0.996575 0.250000           0.573288
+          alert tier: Confirmed         all        2600        0.066538   0   0 173 2427  0.933462        NaN 0.000000     1.000000      NaN           0.500000
+          alert tier: Confirmed high_volume        2288        0.066871   0   0 153 2135  0.933129        NaN 0.000000     1.000000      NaN           0.500000
+          alert tier: Confirmed      sparse         312        0.064103   0   0  20  292  0.935897        NaN 0.000000     1.000000      NaN           0.500000
+baseline: always predict Normal         all        2600        0.066538   0   0 173 2427  0.933462        NaN 0.000000     1.000000      NaN           0.500000
+baseline: always predict Normal high_volume        2288        0.066871   0   0 153 2135  0.933129        NaN 0.000000     1.000000      NaN           0.500000
+baseline: always predict Normal      sparse         312        0.064103   0   0  20  292  0.935897        NaN 0.000000     1.000000      NaN           0.500000

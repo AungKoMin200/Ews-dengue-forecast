@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>EWS dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#f1f3f5;--card:#fff;--ink:#212529;--muted:#6c757d;--line:#dee2e6}
+*{box-sizing:border-box} body{margin:0;overflow-x:hidden;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:#1b4965;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600;flex:1;min-width:220px}
+header select,header button{padding:5px 8px;border-radius:5px;border:0;font-size:13px}
+header form{margin:0} header .user{font-size:12px;opacity:.9}
+main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;padding:12px}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}   /* plain 1fr cannot shrink below the wide alert table */
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+#map{height:520px;border-radius:6px;background:#dfe7ee} .controls{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.controls input[type=range]{flex:1;min-width:160px} .controls button,.controls select{padding:5px 9px;border:1px solid #adb5bd;background:#fff;border-radius:5px;cursor:pointer}
+#weekLabel{font-weight:600;min-width:150px} .note{font-size:12px;color:var(--muted);margin-top:6px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin:8px 0 2px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #0003}
+.sum{display:flex;gap:8px;margin-bottom:6px} .sum div{flex:1;text-align:center;border-radius:6px;padding:6px 2px;font-size:12px;border:1px solid #0002} .sum b{display:block;font-size:20px}
+.reveal{display:block;font-size:12px;margin:8px 0 2px}
+table.fc{margin-top:6px} table.fc th,table.fc td{padding:3px 9px;font-size:12px} table.fc .yes{color:#2f9e44} table.fc .no{color:#c92a2a}
+h2{font-size:14px;margin:0 0 6px} .badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid #0003}
+#chart{width:100%;height:auto} .muted{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:13px} th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f8f9fa;position:sticky;top:0} tr.row{cursor:pointer} tr.row:hover{background:#e7f5ff} tr.sel{background:#d0ebff}
+.tablewrap{max-height:300px;overflow:auto} .full{grid-column:1/-1}
+dialog{border:1px solid #888;border-radius:8px;max-width:680px;width:92%} pre{white-space:pre-wrap;font-size:12px;max-height:60vh;overflow:auto;background:#f8f9fa;padding:8px;border-radius:6px}
+.err{background:#ffe3e3;color:#c92a2a;padding:8px;border-radius:6px;margin:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Epidemic Early Warning System &middot; dengue</h1>
+  <label>Run <select id="runSelect"></select></label>
+  <label>Basemap <select id="basemap"><option value="osm">OpenStreetMap</option><option value="none">Plain background</option></select></label>
+  <span class="user">{{ user.username }}</span>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form>
+</header>
+<div id="error" class="err" hidden></div>
+<main>
+  <section class="card">
+    <div id="summary" class="sum"></div>
+    <div id="map"></div>
+    <div class="legend" id="legend"></div>
+    <div class="controls">
+      <button id="prev" title="Previous week">&#9664;</button>
+      <button id="play" title="Replay">&#9654; Replay</button>
+      <button id="next" title="Next week">&#9654;</button>
+      <input type="range" id="slider" min="0" max="0" value="0">
+      <span id="weekLabel"></span>
+      <select id="speed"><option value="1500">slow</option><option value="700" selected>normal</option><option value="250">fast</option></select>
+    </div>
+    <div class="note">Replay mode: everything shown for a week uses only data available up to that week. Later weeks are hidden.</div>
+  </section>
+  <section class="card">
+    <h2>Selected unit</h2>
+    <div id="unitHead" class="muted">Click a unit on the map or a row in the table.</div>
+    <div id="chartBox"></div>
+    <label class="reveal"><input type="checkbox" id="reveal"> Reveal what actually happened (to check the forecast)</label>
+    <div id="fcTable"></div>
+    <div id="chartLegend" class="note"></div>
+  </section>
+  <section class="card full">
+    <h2>Alerts in the selected week <span id="alertCount" class="muted"></span></h2>
+    <div class="tablewrap"><table id="alertTable"><thead></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<dialog id="evDialog"><form method="dialog"><h2 id="evTitle">Evidence record</h2><pre id="evBody"></pre><button>Close</button></form></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const CAN_EVIDENCE = {{ can_see_evidence|yesno:"true,false" }};
+const LEVELS = ["Normal", "Watch", "Alert", "Confirmed"];
+const COLORS = {none: "#e9ecef", 0: "#b2d8c3", 1: "#ffe066", 2: "#ff922b", 3: "#e03131"};
+
+/* ---------- pure helpers (no DOM) ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const fmt = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v)) ? "-" : Number(v).toFixed(d);
+
+function levelOf(ov, weekIdx, unitId) {
+  const m = ov.levels[ov.weeks[weekIdx]];
+  return (m && m[unitId]) || 0;
+}
+function summarize(ov, weekIdx, evaluatedCount) {
+  const m = ov.levels[ov.weeks[weekIdx]] || {};
+  const c = [0, 0, 0, 0];
+  Object.values(m).forEach(l => c[l]++);
+  c[0] = Math.max(0, evaluatedCount - c[1] - c[2] - c[3]);
+  return c;
+}
+
+/* The forecasts a unit had in one replay week (weeks 1 to 4 ahead), each with the real cases of that target week
+   when they exist in the data. The replay hides them unless the user ticks "reveal". */
+function forecastRows(series, weekIso) {
+  return series.forecasts.filter(f => f.origin === weekIso).sort((a, b) => a.horizon - b.horizon).map(f => {
+    const i = series.weeks.indexOf(f.target);
+    return {h: f.horizon, target: f.target, mean: f.mean, lower: f.lower, upper: f.upper,
+            actual: (i >= 0 && series.cases[i] != null) ? series.cases[i] : null};
+  });
+}
+function forecastTable(rows, reveal) {
+  if (!rows.length) return "";
+  const head = ["Weeks ahead", "Week", "Forecast", "90% band"].concat(reveal ? ["Actual", "Inside band?"] : []);
+  let h = `<table class="fc"><thead><tr>${head.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>`;
+  rows.forEach(r => {
+    h += `<tr><td>+${r.h}</td><td>${esc(r.target)}</td><td>${fmt(r.mean, 0)}</td><td>${fmt(r.lower, 0)} to ${fmt(r.upper, 0)}</td>`;
+    if (reveal) {
+      if (r.actual == null) h += `<td class="muted">not in data</td><td class="muted">-</td>`;
+      else { const ok = r.lower != null && r.upper != null && r.actual >= r.lower && r.actual <= r.upper;
+             h += `<td><b>${fmt(r.actual, 0)}</b></td><td class="${ok ? "yes" : "no"}">${ok ? "yes" : "no"}</td>`; }
+    }
+    h += "</tr>";
+  });
+  return h + "</tbody></table>";
+}
+
+/* SVG chart of one unit: cases up to the replay week, the 4-week forecast with its 90% band, alert markers.
+   Nothing after the replay week is drawn except that forecast, and the real cases of those weeks only if asked. */
+function buildChart(series, weekIso, opts = {}) {
+  const W = 560, H = 250, reveal = !!opts.reveal;
+  const idx = series.weeks.indexOf(weekIso);
+  if (idx < 0) return "";
+  const start = Math.max(0, idx - 51);
+  const rows = forecastRows(series, weekIso);
+  let ymax = 5;
+  for (let i = start; i <= idx; i++) if (series.cases[i] != null) ymax = Math.max(ymax, series.cases[i]);
+  rows.forEach(r => { ymax = Math.max(ymax, r.upper ?? r.mean); if (reveal && r.actual != null) ymax = Math.max(ymax, r.actual); });
+  ymax *= 1.1;
+  const L = 42, R = 14, T = 14, B = 34, FW = 150;                 // FW: pixels kept free on the right for 4 forecast weeks
+  const x = i => L + (i - start) / Math.max(1, idx - start) * (W - L - R - FW);
+  const xf = h => x(idx) + FW * h / 4;
+  const y = v => T + (1 - v / ymax) * (H - T - B);
+  const here = series.cases[idx];
+  let s = `<svg id="chart" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">`;
+  s += `<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`;
+  [0, 0.5, 1].forEach(t => { const v = ymax / 1.1 * t, yy = y(v);
+    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#e9ecef"/><text x="${L - 5}" y="${yy + 4}" font-size="10" text-anchor="end" fill="#6c757d">${Math.round(v)}</text>`; });
+  s += `<line x1="${x(idx)}" x2="${x(idx)}" y1="${T}" y2="${H - B}" stroke="#adb5bd" stroke-dasharray="3 3"/>`;
+  s += `<text x="${L}" y="${H - 5}" font-size="10" fill="#6c757d">${series.weeks[start]}</text>`;
+  s += `<text x="${x(idx) - 3}" y="${H - 5}" font-size="10" text-anchor="end" fill="#212529">${weekIso}</text>`;
+  [1, 2, 3, 4].forEach(h => { s += `<text x="${xf(h)}" y="${H - B + 12}" font-size="10" text-anchor="middle" fill="#1971c2">+${h}</text>`; });
+  s += `<text x="${(xf(1) + xf(4)) / 2}" y="${H - 6}" font-size="9" text-anchor="middle" fill="#1971c2">weeks ahead</text>`;
+  const pts = [];
+  for (let i = start; i <= idx; i++) if (series.cases[i] != null) pts.push(`${x(i).toFixed(1)},${y(series.cases[i]).toFixed(1)}`);
+  const f2 = v => v.toFixed(1);
+  if (rows.length && here != null) {
+    const up = rows.map(r => [xf(r.h), y(r.upper ?? r.mean)]), lo = rows.map(r => [xf(r.h), y(r.lower ?? r.mean)]).reverse();
+    const band = [[x(idx), y(here)], ...up, ...lo];
+    s += `<polygon points="${band.map(p => f2(p[0]) + "," + f2(p[1])).join(" ")}" fill="#a5d8ff" opacity=".7"/>`;
+    s += `<polyline points="${[[x(idx), y(here)], ...rows.map(r => [xf(r.h), y(r.mean)])].map(p => f2(p[0]) + "," + f2(p[1])).join(" ")}" fill="none" stroke="#1971c2" stroke-width="2" stroke-dasharray="4 3"/>`;
+    rows.forEach(r => { s += `<circle cx="${f2(xf(r.h))}" cy="${f2(y(r.mean))}" r="2.8" fill="#1971c2"/>`; });
+    s += `<text x="${(x(idx) + xf(4)) / 2}" y="${T + 6}" font-size="10" text-anchor="middle" fill="#1971c2">forecast</text>`;
+  }
+  if (pts.length) s += `<polyline points="${pts.join(" ")}" fill="none" stroke="#212529" stroke-width="1.6"/>`;
+  if (reveal && here != null) {
+    const act = rows.filter(r => r.actual != null);
+    if (act.length) {
+      s += `<polyline points="${[[x(idx), y(here)], ...act.map(r => [xf(r.h), y(r.actual)])].map(p => f2(p[0]) + "," + f2(p[1])).join(" ")}" fill="none" stroke="#c92a2a" stroke-width="1.6"/>`;
+      act.forEach(r => { s += `<rect x="${f2(xf(r.h) - 3)}" y="${f2(y(r.actual) - 3)}" width="6" height="6" fill="#c92a2a"><title>actual ${fmt(r.actual, 0)} cases, week of ${esc(r.target)}</title></rect>`; });
+      s += `<text x="${W - R}" y="${T + 18}" font-size="10" text-anchor="end" fill="#c92a2a">red: what actually happened</text>`;
+    }
+  }
+  series.alerts.forEach(a => { const i = series.weeks.indexOf(a.week);
+    if (i >= start && i <= idx && series.cases[i] != null)
+      s += `<circle cx="${x(i).toFixed(1)}" cy="${y(series.cases[i]).toFixed(1)}" r="4" fill="${COLORS[LEVELS.indexOf(a.level)]}" stroke="#0006"><title>${esc(a.level)} ${esc(a.week)}</title></circle>`; });
+  return s + "</svg>";
+}
+
+/* ---------- state ---------- */
+const S = {tiles: null, runs: [], run: null, units: null, layers: {}, props: {}, ov: null, week: 0, unit: null, series: {}, timer: null, map: null, geoLayer: null};
+const $ = id => document.getElementById(id);
+async function api(url) {
+  const r = await fetch(url, {credentials: "same-origin"});
+  if (!r.ok) throw new Error(`${url} answered ${r.status}`);
+  return r.json();
+}
+function showError(e) { const d = $("error"); d.hidden = false; d.textContent = "Something went wrong: " + e.message; console.error(e); }
+
+/* ---------- map ---------- */
+function styleFor(p) {
+  if (!p.evaluated) return {color: "#adb5bd", weight: .4, fillColor: COLORS.none, fillOpacity: .5};
+  const lv = levelOf(S.ov, S.week, p.id);
+  return {color: p.id === S.unit ? "#000" : "#495057", weight: p.id === S.unit ? 2.2 : .5, fillColor: COLORS[lv], fillOpacity: .85};
+}
+/* The OpenStreetMap tile server needs a Referer header; the policy below sends one (Leaflet 1.8 or newer).
+   If tiles ever show "Access blocked", pick "Plain background": the coloured units work without any basemap. */
+function setBasemap(kind) {
+  if (S.tiles) { S.map.removeLayer(S.tiles); S.tiles = null; }
+  if (kind === "osm") {
+    S.tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin",
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(S.map);
+    S.tiles.bringToBack();
+  }
+}
+function buildMap() {
+  if (!S.map) {
+    S.map = L.map("map", {preferCanvas: true});
+    setBasemap($("basemap").value);
+  }
+  if (S.geoLayer) S.map.removeLayer(S.geoLayer);
+  S.layers = {}; S.props = {};
+  S.geoLayer = L.geoJSON(S.units, {
+    style: f => styleFor(f.properties),
+    onEachFeature: (f, layer) => {
+      const p = f.properties; S.layers[p.id] = layer; S.props[p.id] = p;
+      layer.bindTooltip(() => tooltipText(p), {sticky: true});
+      layer.on("click", () => selectUnit(p.id));
+    }
+  }).addTo(S.map);
+  S.map.fitBounds(S.geoLayer.getBounds());
+}
+function tooltipText(p) {
+  if (!p.evaluated) return `<b>${esc(p.name)}</b><br>not evaluated (too many missing weeks)`;
+  const i = S.week, c = S.ov.cases[p.id] ? S.ov.cases[p.id][i] : null;
+  return `<b>${esc(p.name)}</b> ${esc(p.region || "")}<br>${LEVELS[levelOf(S.ov, i, p.id)]}<br>cases this week: ${fmt(c, 0)}`;
+}
+function restyle() { Object.keys(S.layers).forEach(id => S.layers[id].setStyle(styleFor(S.props[id]))); }
+
+/* ---------- panels ---------- */
+function renderSummary() {
+  const ev = Object.values(S.props).filter(p => p.evaluated).length;
+  const c = summarize(S.ov, S.week, ev);
+  $("summary").innerHTML = [0, 1, 2, 3].map(l =>
+    `<div style="background:${COLORS[l]}33"><b>${c[l]}</b>${LEVELS[l]}</div>`).join("");
+}
+function renderLegend() {
+  $("legend").innerHTML = [0, 1, 2, 3].map(l => `<span><i style="background:${COLORS[l]}"></i>${LEVELS[l]}</span>`).join("") +
+    `<span><i style="background:${COLORS.none}"></i>not evaluated</span>`;
+}
+async function selectUnit(id) {
+  S.unit = id; restyle();
+  const key = S.run.id + ":" + id;
+  try {
+    if (!S.series[key]) S.series[key] = await api(`/api/runs/${S.run.id}/units/${id}/series/`);
+    renderUnit();
+  } catch (e) { showError(e); }
+  document.querySelectorAll("#alertTable tr.row").forEach(tr => tr.classList.toggle("sel", Number(tr.dataset.unit) === id));
+}
+function renderUnit() {
+  if (S.unit == null) return;
+  const key = S.run.id + ":" + S.unit, s = S.series[key]; if (!s) return;
+  const lv = levelOf(S.ov, S.week, S.unit), p = S.props[S.unit];
+  $("unitHead").innerHTML = `<b>${esc(s.unit.name)}</b> ${esc(s.unit.region || "")} &middot; <span class="badge" style="background:${COLORS[lv]}66">${LEVELS[lv]}</span>` +
+    (s.unit.group ? ` <span class="muted">(${esc(s.unit.group.replace("_", " "))} unit)</span>` : "") +
+    (p && !p.evaluated ? ` <span class="muted">not evaluated</span>` : "");
+  const wk = S.ov.weeks[S.week], rev = $("reveal").checked;
+  $("chartBox").innerHTML = p && p.evaluated ? buildChart(s, wk, {reveal: rev}) : "<p class='muted'>This unit has too many missing weeks to be evaluated, so it has no forecasts or alerts.</p>";
+  $("fcTable").innerHTML = p && p.evaluated ? forecastTable(forecastRows(s, wk), rev) : "";
+  $("chartLegend").innerHTML = p && p.evaluated ? "Black line: weekly cases up to this week. Blue: forecast for the next 4 weeks with a 90% band. Dots: earlier alerts. The replay hides later weeks; tick the box to reveal what actually happened." : "";
+}
+async function renderTable() {
+  const wk = S.ov.weeks[S.week], run = S.run.id;
+  const head = ["Unit", "Level", "Cases", "EARS C3", "CUSUM", "Moran", "Spatially confirmed"].concat(CAN_EVIDENCE ? ["Evidence"] : []);
+  document.querySelector("#alertTable thead").innerHTML = "<tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>";
+  try {
+    const d = await api(`/api/runs/${run}/alerts/?week=${wk}&page_size=1000`);
+    if (wk !== S.ov.weeks[S.week]) return;                       // the slider moved on while loading
+    $("alertCount").textContent = `(${d.count})`;
+    const q = {1: "High-High", 2: "Low-High", 3: "Low-Low", 4: "High-Low", 0: "-"};
+    const body = document.querySelector("#alertTable tbody"); body.innerHTML = "";
+    d.results.forEach(a => {
+      const tr = document.createElement("tr"); tr.className = "row" + (a.unit === S.unit ? " sel" : ""); tr.dataset.unit = a.unit;
+      const lv = LEVELS.indexOf(a.level);
+      tr.innerHTML = `<td>${esc(a.unit_name)}</td><td><span class="badge" style="background:${COLORS[lv]}66">${esc(a.level)}</span></td>` +
+        `<td>${fmt(a.cases, 0)}</td><td>${fmt(a.ears_c3)}</td><td>${fmt(a.cusum_score)}</td>` +
+        `<td>${q[a.moran_quadrant] ?? "-"}${a.moran_p != null ? " (p=" + fmt(a.moran_p, 3) + ")" : ""}</td><td>${a.spatially_confirmed ? "yes" : "no"}</td>` +
+        (CAN_EVIDENCE ? `<td><button data-ev="1">view</button></td>` : "");
+      tr.addEventListener("click", ev => {
+        if (ev.target.dataset.ev) { $("evTitle").textContent = `Evidence: ${a.unit_name}, ${a.week_start}, ${a.level}`; $("evBody").textContent = JSON.stringify(a.evidence, null, 2); $("evDialog").showModal(); return; }
+        selectUnit(a.unit);
+        const l = S.layers[a.unit]; if (l) S.map.fitBounds(l.getBounds(), {maxZoom: 9});
+      });
+      body.appendChild(tr);
+    });
+    if (!d.results.length) body.innerHTML = `<tr><td colspan="${head.length}" class="muted">No alerts this week.</td></tr>`;
+  } catch (e) { showError(e); }
+}
+function renderWeek() {
+  $("slider").value = S.week;
+  $("weekLabel").textContent = `Week of ${S.ov.weeks[S.week]}  (${S.week + 1}/${S.ov.weeks.length})`;
+  restyle(); renderSummary(); renderUnit(); renderTable();
+}
+
+/* ---------- replay controls ---------- */
+function step(d) { S.week = Math.min(S.ov.weeks.length - 1, Math.max(0, S.week + d)); renderWeek(); }
+function stop() { if (S.timer) { clearInterval(S.timer); S.timer = null; } $("play").innerHTML = "&#9654; Replay"; }
+function play() {
+  if (S.timer) return stop();
+  if (S.week >= S.ov.weeks.length - 1) S.week = 0;
+  $("play").innerHTML = "&#10074;&#10074; Pause";
+  S.timer = setInterval(() => { if (S.week >= S.ov.weeks.length - 1) return stop(); step(1); }, Number($("speed").value));
+}
+
+/* ---------- start ---------- */
+async function loadRun(id) {
+  stop(); S.unit = null; S.series = {};
+  S.run = S.runs.find(r => r.id === id);
+  const [units, ov] = await Promise.all([api(`/api/runs/${id}/units/`), api(`/api/runs/${id}/overview/`)]);
+  S.units = units; S.ov = ov; S.week = 0;
+  $("slider").max = Math.max(0, ov.weeks.length - 1);
+  buildMap(); renderLegend();
+  $("unitHead").textContent = "Click a unit on the map or a row in the table."; $("chartBox").innerHTML = ""; $("fcTable").innerHTML = ""; $("chartLegend").innerHTML = "";
+  renderWeek();
+}
+async function init() {
+  try {
+    S.runs = await api("/api/runs/");
+    if (!S.runs.length) { showError(new Error("No pipeline run is loaded yet. Run: python manage.py load_pipeline <country>")); return; }
+    $("runSelect").innerHTML = S.runs.map(r => `<option value="${r.id}">${esc(r.country.replace("_", " "))} (${esc(r.period)}, ${r.evaluated_units} units evaluated)</option>`).join("");
+    $("runSelect").onchange = e => loadRun(Number(e.target.value)).catch(showError);
+    $("slider").oninput = e => { stop(); S.week = Number(e.target.value); renderWeek(); };
+    $("prev").onclick = () => { stop(); step(-1); }; $("next").onclick = () => { stop(); step(1); };
+    $("play").onclick = play;
+    $("reveal").onchange = () => renderUnit();
+    $("basemap").onchange = e => setBasemap(e.target.value);
+    $("speed").onchange = () => { if (S.timer) { stop(); play(); } };
+    await loadRun(S.runs[0].id);
+  } catch (e) { showError(e); }
+}
+if (typeof document !== "undefined" && document.getElementById("runSelect")) init();
+</script>
+</body>
+</html>

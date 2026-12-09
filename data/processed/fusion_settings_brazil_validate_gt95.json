@@ -1,0 +1,16 @@
+{
+ "high_volume": {
+  "ears": "C3",
+  "ears_threshold": 8.0,
+  "cusum_k": 1.0,
+  "cusum_h": 3,
+  "forecast_margin": 1.0
+ },
+ "sparse": {
+  "ears": "C3",
+  "ears_threshold": 3.0,
+  "cusum_k": 1.0,
+  "cusum_h": 4,
+  "forecast_margin": 1.0
+ }
+}

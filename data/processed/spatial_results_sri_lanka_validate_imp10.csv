@@ -1,0 +1,25 @@
+period,group,detector,variant,param,n_units,n_episodes,sensitivity,false_alarms_per_unit_year,median_lead_weeks,share_early,fa_reduction_pct,sens_cost_pp,detections_retained_pct
+validate,high_volume,C1,temporal_only,5,22,26,0.15384615384615385,0.7069842657342658,-0.5,0.0,0.0,0.0,100.0
+validate,high_volume,C1,spatial_same_thr,5,22,26,0.0,0.0,,,100.0,15.384615384615385,0.0
+validate,high_volume,C1,spatial_recal,2,22,26,0.038461538461538464,0.06841783216783216,-3.0,0.0,90.32258064516128,11.538461538461538,25.0
+validate,high_volume,C2,temporal_only,6,22,26,0.07692307692307693,0.8894318181818182,-1.0,0.0,0.0,0.0,100.0
+validate,high_volume,C2,spatial_same_thr,6,22,26,0.0,0.0,,,100.0,7.6923076923076925,0.0
+validate,high_volume,C2,spatial_recal,2,22,26,0.038461538461538464,0.06841783216783216,-4.0,0.0,92.3076923076923,3.8461538461538463,50.0
+validate,high_volume,C3,temporal_only,8,22,26,0.11538461538461539,0.8894318181818182,0.0,0.3333333333333333,0.0,0.0,100.0
+validate,high_volume,C3,spatial_same_thr,8,22,26,0.0,0.0,,,100.0,11.538461538461538,0.0
+validate,high_volume,C3,spatial_recal,1,22,26,0.15384615384615385,0.06841783216783216,-3.5,0.0,92.3076923076923,-3.8461538461538463,133.33333333333331
+validate,high_volume,CUSUM,temporal_only,"(0.25, 4)",22,26,0.07692307692307693,0.6157604895104895,-5.0,0.0,0.0,0.0,100.0
+validate,high_volume,CUSUM,spatial_same_thr,"(0.25, 4)",22,26,0.0,0.022805944055944057,,,96.2962962962963,7.6923076923076925,0.0
+validate,high_volume,CUSUM,spatial_recal,"(0.25, 5)",22,26,0.0,0.0,,,100.0,7.6923076923076925,0.0
+validate,sparse,C1,temporal_only,4,3,5,0.4,0.0,0.5,0.5,,0.0,100.0
+validate,sparse,C1,spatial_same_thr,4,3,5,0.0,0.0,,,,40.0,0.0
+validate,sparse,C1,spatial_recal,2,3,5,0.0,0.0,,,,40.0,0.0
+validate,sparse,C2,temporal_only,5,3,5,0.4,0.16724358974358974,0.5,0.5,0.0,0.0,100.0
+validate,sparse,C2,spatial_same_thr,5,3,5,0.0,0.0,,,100.0,40.0,0.0
+validate,sparse,C2,spatial_recal,2,3,5,0.0,0.0,,,100.0,40.0,0.0
+validate,sparse,C3,temporal_only,8,3,5,0.4,0.16724358974358974,0.0,0.0,0.0,0.0,100.0
+validate,sparse,C3,spatial_same_thr,8,3,5,0.0,0.0,,,100.0,40.0,0.0
+validate,sparse,C3,spatial_recal,1,3,5,0.0,0.0,,,100.0,40.0,0.0
+validate,sparse,CUSUM,temporal_only,"(0.25, 5)",3,5,0.4,0.16724358974358974,-0.5,0.0,0.0,0.0,100.0
+validate,sparse,CUSUM,spatial_same_thr,"(0.25, 5)",3,5,0.0,0.0,,,100.0,40.0,0.0
+validate,sparse,CUSUM,spatial_recal,"(0.5, 1)",3,5,0.2,0.0,-1.0,0.0,100.0,20.0,50.0

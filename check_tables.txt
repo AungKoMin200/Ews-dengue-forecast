@@ -1,0 +1,212 @@
+
+=== data/processed\detection_results_brazil_validate_imp10.csv ===
+   period       group detector    setting      param  n_units  n_episodes  sensitivity  false_alarms_per_unit_year  median_lead_weeks  share_early
+validate high_volume       C1   standard        3.0      161         271     0.472325                    1.857339                1.0     0.562500
+validate high_volume       C1 calibrated          5      161         271     0.232472                    0.604570                0.0     0.333333
+validate high_volume       C2   standard        3.0      161         271     0.542435                    1.869804                3.0     0.680272
+validate high_volume       C2 calibrated          6      161         271     0.365314                    0.863226                1.0     0.525253
+validate high_volume       C3   standard        2.0      161         271     0.642066                    1.676591                4.0     0.752874
+validate high_volume       C3 calibrated          8      161         271     0.487085                    0.947367                2.5     0.636364
+validate high_volume    CUSUM calibrated k=0.25,h=4      161         271     0.343173                    0.517312                0.0     0.344086
+validate      sparse       C1   standard        3.0       96         168     0.732143                    0.825765                1.0     0.504065
+validate      sparse       C1 calibrated          3       96         168     0.732143                    0.825765                1.0     0.504065
+validate      sparse       C2   standard        3.0       96         168     0.809524                    0.857123                2.0     0.602941
+validate      sparse       C2 calibrated          3       96         168     0.809524                    0.857123                2.0     0.602941
+validate      sparse       C3   standard        2.0       96         168     0.857143                    1.076631                3.0     0.687500
+validate      sparse       C3 calibrated          3       96         168     0.845238                    0.872802                3.0     0.647887
+validate      sparse    CUSUM calibrated k=0.25,h=4       96         168     0.571429                    0.595805                0.0     0.291667
+
+=== data/processed\detection_results_sri_lanka_validate_imp10.csv ===
+   period       group detector    setting      param  n_units  n_episodes  sensitivity  false_alarms_per_unit_year  median_lead_weeks  share_early
+validate high_volume       C1   standard        3.0       22          26     0.192308                    2.508654                0.0     0.000000
+validate high_volume       C1 calibrated          5       22          26     0.153846                    0.706984               -0.5     0.000000
+validate high_volume       C2   standard        3.0       22          26     0.230769                    2.622684                0.0     0.166667
+validate high_volume       C2 calibrated          6       22          26     0.076923                    0.889432               -1.0     0.000000
+validate high_volume       C3   standard        2.0       22          26     0.307692                    2.531460                0.0     0.250000
+validate high_volume       C3 calibrated          8       22          26     0.115385                    0.889432                0.0     0.333333
+validate high_volume    CUSUM calibrated k=0.25,h=4       22          26     0.076923                    0.615760               -5.0     0.000000
+validate      sparse       C1   standard        3.0        3           5     0.400000                    0.334487                0.5     0.500000
+validate      sparse       C1 calibrated          4        3           5     0.400000                    0.000000                0.5     0.500000
+validate      sparse       C2   standard        3.0        3           5     0.400000                    0.501731                0.5     0.500000
+validate      sparse       C2 calibrated          5        3           5     0.400000                    0.167244                0.5     0.500000
+validate      sparse       C3   standard        2.0        3           5     0.400000                    1.170705                0.5     0.500000
+validate      sparse       C3 calibrated          8        3           5     0.400000                    0.167244                0.0     0.000000
+validate      sparse    CUSUM calibrated k=0.25,h=5        3           5     0.400000                    0.167244               -0.5     0.000000
+
+=== data/processed\forecast_results_brazil_validate_imp10.csv ===
+   period  horizon          model  n_units  median_rel_mae  iqr_low  iqr_high  share_below_1   wilcoxon_p
+validate        1 seasonal_naive      257        3.130178 2.163435  4.658537       0.011673 7.699861e-44
+validate        1            gbm      257        0.937935 0.893460  1.010223       0.727626 3.808115e-07
+validate        2 seasonal_naive      257        2.384783 1.772563  3.183333       0.019455 1.578355e-43
+validate        2            gbm      257        0.874240 0.826975  0.945967       0.856031 1.433266e-22
+validate        3 seasonal_naive      257        1.925143 1.509804  2.513812       0.031128 1.891738e-43
+validate        3            gbm      257        0.821226 0.761030  0.900224       0.902724 4.092621e-32
+validate        4 seasonal_naive      257        1.679528 1.325123  2.111965       0.073930 6.000702e-42
+validate        4            gbm      257        0.777354 0.708565  0.878545       0.926070 1.470702e-36
+
+=== data/processed\forecast_results_sri_lanka_validate_imp10.csv ===
+   period  horizon          model  n_units  median_rel_mae  iqr_low  iqr_high  share_below_1   wilcoxon_p
+validate        1 seasonal_naive       25        4.637228 3.656997  6.770073           0.00 5.960464e-08
+validate        1            gbm       25        0.897367 0.855050  0.964578           0.80 6.725550e-03
+validate        2 seasonal_naive       25        4.176656 3.305964  5.081707           0.00 5.960464e-08
+validate        2            gbm       25        0.862316 0.842884  0.935132           0.96 2.980232e-07
+validate        3 seasonal_naive       25        3.371951 2.886364  4.219512           0.00 5.960464e-08
+validate        3            gbm       25        0.828411 0.786066  0.887116           0.96 1.192093e-07
+validate        4 seasonal_naive       25        3.030516 2.576007  3.497651           0.00 5.960464e-08
+validate        4            gbm       25        0.792361 0.739691  0.863388           0.96 1.192093e-07
+
+=== data/processed\fusion_results_brazil_validate_imp10.csv ===
+   period       group              variant           param  n_units  n_episodes  sensitivity  false_alarms_per_unit_year  median_lead_weeks  share_early  fa_reduction_pct  sens_cost_pp  lead_change_weeks
+validate high_volume        forecast_only             1.0      161         271     0.782288                    0.137119                1.0     0.504717               NaN           NaN                NaN
+validate high_volume            ears_only          C3>8.0      161         271     0.487085                    0.947367                2.5     0.636364               NaN           NaN                NaN
+validate high_volume      ears_plus_cusum       k=0.5,h=4      161         271     0.509225                    0.978531                2.5     0.615942               NaN           NaN                NaN
+validate high_volume       full_confirmed alert & spatial      161         271     0.180812                    0.121537                0.0     0.367347         87.579618     32.841328               -2.5
+validate high_volume tier_watch_or_higher             NaN      161         271     0.907749                    1.844873                4.0     0.747967               NaN           NaN                NaN
+validate high_volume tier_alert_or_higher             NaN      161         271     0.509225                    0.978531                2.5     0.615942               NaN           NaN                NaN
+validate high_volume       tier_confirmed             NaN      161         271     0.180812                    0.121537                0.0     0.367347               NaN           NaN                NaN
+validate      sparse        forecast_only             1.0       96         168     0.857143                    0.047037                0.0     0.326389               NaN           NaN                NaN
+validate      sparse            ears_only          C3>3.0       96         168     0.845238                    0.872802                3.0     0.647887               NaN           NaN                NaN
+validate      sparse      ears_plus_cusum       k=0.5,h=4       96         168     0.857143                    0.951198                3.0     0.652778               NaN           NaN                NaN
+validate      sparse       full_confirmed alert & spatial       96         168     0.297619                    0.130659                0.0     0.480000         86.263736     55.952381               -3.0
+validate      sparse tier_watch_or_higher             NaN       96         168     0.952381                    1.212516                3.0     0.693750               NaN           NaN                NaN
+validate      sparse tier_alert_or_higher             NaN       96         168     0.857143                    0.951198                3.0     0.652778               NaN           NaN                NaN
+validate      sparse       tier_confirmed             NaN       96         168     0.297619                    0.130659                0.0     0.480000               NaN           NaN                NaN
+
+=== data/processed\fusion_results_sri_lanka_validate_imp10.csv ===
+   period       group              variant           param  n_units  n_episodes  sensitivity  false_alarms_per_unit_year  median_lead_weeks  share_early  fa_reduction_pct  sens_cost_pp  lead_change_weeks
+validate high_volume        forecast_only             1.0       22          26     0.884615                    0.068418                0.0     0.173913               NaN           NaN                NaN
+validate high_volume            ears_only          C1>5.0       22          26     0.153846                    0.706984               -0.5     0.000000               NaN           NaN                NaN
+validate high_volume      ears_plus_cusum       k=1.0,h=4       22          26     0.153846                    0.706984               -0.5     0.000000               NaN           NaN                NaN
+validate high_volume       full_confirmed alert & spatial       22          26     0.000000                    0.000000                NaN          NaN             100.0     15.384615                NaN
+validate high_volume tier_watch_or_higher             NaN       22          26     0.923077                    2.736713                0.0     0.208333               NaN           NaN                NaN
+validate high_volume tier_alert_or_higher             NaN       22          26     0.153846                    0.706984               -0.5     0.000000               NaN           NaN                NaN
+validate high_volume       tier_confirmed             NaN       22          26     0.000000                    0.000000                NaN          NaN               NaN           NaN                NaN
+validate      sparse        forecast_only             1.5        3           5     0.600000                    0.000000               -1.0     0.000000               NaN           NaN                NaN
+validate      sparse            ears_only          C1>4.0        3           5     0.400000                    0.000000                0.5     0.500000               NaN           NaN                NaN
+validate      sparse      ears_plus_cusum       k=1.0,h=3        3           5     0.400000                    0.000000                0.5     0.500000               NaN           NaN                NaN
+validate      sparse       full_confirmed alert & spatial        3           5     0.000000                    0.000000                NaN          NaN               NaN     40.000000                NaN
+validate      sparse tier_watch_or_higher             NaN        3           5     0.800000                    1.505192                0.0     0.250000               NaN           NaN                NaN
+validate      sparse tier_alert_or_higher             NaN        3           5     0.400000                    0.000000                0.5     0.500000               NaN           NaN                NaN
+validate      sparse       tier_confirmed             NaN        3           5     0.000000                    0.000000                NaN          NaN               NaN           NaN                NaN
+
+=== data/processed\paper_forecast_errors_brazil_validate_imp10.csv ===
+  horizon  unit_weeks       MAE      RMSE       R2  persistence_MAE  persistence_RMSE
+       1       26728  9.044238 54.643930 0.795474         6.773384         25.370789
+       2       26728 10.734418 57.916114 0.770246        10.376085         43.284336
+       3       26728 12.291522 64.208284 0.717612        13.768632         59.779410
+       4       26728 13.639802 68.515488 0.678455        17.081974         74.997690
+
+=== data/processed\paper_forecast_errors_sri_lanka_validate_imp10.csv ===
+  horizon  unit_weeks       MAE      RMSE       R2  persistence_MAE  persistence_RMSE
+       1        2600  7.093491 18.507202 0.803222         7.318077         18.669051
+       2        2600  8.444513 21.651708 0.730673         9.407308         23.310092
+       3        2600 10.188659 25.998030 0.611692        11.973846         28.916232
+       4        2600 10.994481 26.558393 0.594773        14.156154         34.945452
+
+=== data/processed\paper_metrics_brazil_validate_imp10.csv ===
+                          system       group  unit_weeks  outbreak_share   TP   FP   FN    TN  accuracy  precision   recall  specificity       f1  balanced_accuracy
+   forecast model, 1-week ahead         all       26728        0.128779 2374  409 1068 22877  0.944740   0.853036 0.689715     0.982436 0.762731           0.836076
+   forecast model, 1-week ahead high_volume       16744        0.126911 1466  291  659 14328  0.943263   0.834377 0.689882     0.980094 0.755281           0.834988
+   forecast model, 1-week ahead      sparse        9984        0.131911  908  118  409  8549  0.947216   0.884990 0.689446     0.986385 0.775075           0.837915
+   forecast model, 2-week ahead         all       26728        0.128779 2116  458 1326 22828  0.933254   0.822067 0.614759     0.980332 0.703457           0.797545
+   forecast model, 2-week ahead high_volume       16744        0.126911 1336  330  789 14289  0.933170   0.801921 0.628706     0.977427 0.704827           0.803066
+   forecast model, 2-week ahead      sparse        9984        0.131911  780  128  537  8539  0.933393   0.859031 0.592255     0.985231 0.701124           0.788743
+   forecast model, 3-week ahead         all       26728        0.128779 1917  455 1525 22831  0.925920   0.808179 0.556944     0.980460 0.659443           0.768702
+   forecast model, 3-week ahead high_volume       16744        0.126911 1227  346  898 14273  0.925705   0.780038 0.577412     0.976332 0.663602           0.776872
+   forecast model, 3-week ahead      sparse        9984        0.131911  690  109  627  8558  0.926282   0.863579 0.523918     0.987424 0.652174           0.755671
+   forecast model, 4-week ahead         all       26728        0.128779 1713  455 1729 22831  0.918288   0.790129 0.497676     0.980460 0.610695           0.739068
+   forecast model, 4-week ahead high_volume       16744        0.126911 1125  341 1000 14278  0.919912   0.767394 0.529412     0.976674 0.626566           0.753043
+   forecast model, 4-week ahead      sparse        9984        0.131911  588  114  729  8553  0.915565   0.837607 0.446469     0.986847 0.582467           0.716658
+    alert tier: Watch or higher         all       26728        0.128779 2592 4138  850 19148  0.813379   0.385141 0.753051     0.822297 0.509634           0.787674
+    alert tier: Watch or higher high_volume       16744        0.126911 1587 3248  538 11371  0.773889   0.328232 0.746824     0.777823 0.456034           0.762323
+    alert tier: Watch or higher      sparse        9984        0.131911 1005  890  312  7777  0.879607   0.530343 0.763098     0.897312 0.625778           0.830205
+    alert tier: Alert or higher         all       26728        0.128779 1160 1971 2282 21315  0.840878   0.370489 0.337013     0.915357 0.352959           0.626185
+    alert tier: Alert or higher high_volume       16744        0.126911  453 1293 1672 13326  0.822922   0.259450 0.213176     0.911553 0.234048           0.562365
+    alert tier: Alert or higher      sparse        9984        0.131911  707  678  610  7989  0.870994   0.510469 0.536826     0.921772 0.523316           0.729299
+          alert tier: Confirmed         all       26728        0.128779  363  191 3079 23095  0.877656   0.655235 0.105462     0.991798 0.181682           0.548630
+          alert tier: Confirmed high_volume       16744        0.126911  135  118 1990 14501  0.874104   0.533597 0.063529     0.991928 0.113541           0.527729
+          alert tier: Confirmed      sparse        9984        0.131911  228   73 1089  8594  0.883614   0.757475 0.173121     0.991577 0.281829           0.582349
+baseline: always predict Normal         all       26728        0.128779    0    0 3442 23286  0.871221        NaN 0.000000     1.000000      NaN           0.500000
+baseline: always predict Normal high_volume       16744        0.126911    0    0 2125 14619  0.873089        NaN 0.000000     1.000000      NaN           0.500000
+baseline: always predict Normal      sparse        9984        0.131911    0    0 1317  8667  0.868089        NaN 0.000000     1.000000      NaN           0.500000
+
+=== data/processed\paper_metrics_sri_lanka_validate_imp10.csv ===
+                          system       group  unit_weeks  outbreak_share  TP  FP  FN   TN  accuracy  precision   recall  specificity       f1  balanced_accuracy
+   forecast model, 1-week ahead         all        2600        0.066538 144  38  29 2389  0.974231   0.791209 0.832370     0.984343 0.811268           0.908356
+   forecast model, 1-week ahead high_volume        2288        0.066871 130  33  23 2102  0.975524   0.797546 0.849673     0.984543 0.822785           0.917108
+   forecast model, 1-week ahead      sparse         312        0.064103  14   5   6  287  0.964744   0.736842 0.700000     0.982877 0.717949           0.841438
+   forecast model, 2-week ahead         all        2600        0.066538 139  50  34 2377  0.967692   0.735450 0.803468     0.979398 0.767956           0.891433
+   forecast model, 2-week ahead high_volume        2288        0.066871 126  41  27 2094  0.970280   0.754491 0.823529     0.980796 0.787500           0.902163
+   forecast model, 2-week ahead      sparse         312        0.064103  13   9   7  283  0.948718   0.590909 0.650000     0.969178 0.619048           0.809589
+   forecast model, 3-week ahead         all        2600        0.066538 137  71  36 2356  0.958846   0.658654 0.791908     0.970746 0.719160           0.881327
+   forecast model, 3-week ahead high_volume        2288        0.066871 125  60  28 2075  0.961538   0.675676 0.816993     0.971897 0.739645           0.894445
+   forecast model, 3-week ahead      sparse         312        0.064103  12  11   8  281  0.939103   0.521739 0.600000     0.962329 0.558140           0.781164
+   forecast model, 4-week ahead         all        2600        0.066538 139  74  34 2353  0.958462   0.652582 0.803468     0.969510 0.720207           0.886489
+   forecast model, 4-week ahead high_volume        2288        0.066871 127  63  26 2072  0.961101   0.668421 0.830065     0.970492 0.740525           0.900279
+   forecast model, 4-week ahead      sparse         312        0.064103  12  11   8  281  0.939103   0.521739 0.600000     0.962329 0.558140           0.781164
+    alert tier: Watch or higher         all        2600        0.066538 143 525  30 1902  0.786538   0.214072 0.826590     0.783684 0.340071           0.805137
+    alert tier: Watch or higher high_volume        2288        0.066871 126 508  27 1627  0.766171   0.198738 0.823529     0.762061 0.320203           0.792795
+    alert tier: Watch or higher      sparse         312        0.064103  17  17   3  275  0.935897   0.500000 0.850000     0.941781 0.629630           0.895890
+    alert tier: Alert or higher         all        2600        0.066538   8  32 165 2395  0.924231   0.200000 0.046243     0.986815 0.075117           0.516529
+    alert tier: Alert or higher high_volume        2288        0.066871   5  31 148 2104  0.921766   0.138889 0.032680     0.985480 0.052910           0.509080
+    alert tier: Alert or higher      sparse         312        0.064103   3   1  17  291  0.942308   0.750000 0.150000     0.996575 0.250000           0.573288
+          alert tier: Confirmed         all        2600        0.066538   0   0 173 2427  0.933462        NaN 0.000000     1.000000      NaN           0.500000
+          alert tier: Confirmed high_volume        2288        0.066871   0   0 153 2135  0.933129        NaN 0.000000     1.000000      NaN           0.500000
+          alert tier: Confirmed      sparse         312        0.064103   0   0  20  292  0.935897        NaN 0.000000     1.000000      NaN           0.500000
+baseline: always predict Normal         all        2600        0.066538   0   0 173 2427  0.933462        NaN 0.000000     1.000000      NaN           0.500000
+baseline: always predict Normal high_volume        2288        0.066871   0   0 153 2135  0.933129        NaN 0.000000     1.000000      NaN           0.500000
+baseline: always predict Normal      sparse         312        0.064103   0   0  20  292  0.935897        NaN 0.000000     1.000000      NaN           0.500000
+
+=== data/processed\spatial_results_brazil_validate_imp10.csv ===
+   period       group detector          variant     param  n_units  n_episodes  sensitivity  false_alarms_per_unit_year  median_lead_weeks  share_early  fa_reduction_pct  sens_cost_pp  detections_retained_pct
+validate high_volume       C1    temporal_only         5      161         271     0.232472                    0.604570                0.0     0.333333          0.000000      0.000000               100.000000
+validate high_volume       C1 spatial_same_thr         5      161         271     0.055351                    0.028047                0.0     0.133333         95.360825     17.712177                23.809524
+validate high_volume       C1    spatial_recal         2      161         271     0.228782                    0.308518                0.0     0.419355         48.969072      0.369004                98.412698
+validate high_volume       C2    temporal_only         6      161         271     0.365314                    0.863226                1.0     0.525253          0.000000      0.000000               100.000000
+validate high_volume       C2 spatial_same_thr         6      161         271     0.129151                    0.084141                0.0     0.342857         90.252708     23.616236                35.353535
+validate high_volume       C2    spatial_recal         2      161         271     0.228782                    0.286703                0.0     0.419355         66.787004     13.653137                62.626263
+validate high_volume       C3    temporal_only         8      161         271     0.487085                    0.947367                2.5     0.636364          0.000000      0.000000               100.000000
+validate high_volume       C3 spatial_same_thr         8      161         271     0.173432                    0.115305                0.0     0.361702         87.828947     31.365314                35.606061
+validate high_volume       C3    spatial_recal         1      161         271     0.254613                    0.420706                0.0     0.434783         55.592105     23.247232                52.272727
+validate high_volume    CUSUM    temporal_only (0.25, 4)      161         271     0.343173                    0.517312                0.0     0.344086          0.000000      0.000000               100.000000
+validate high_volume    CUSUM spatial_same_thr (0.25, 4)      161         271     0.095941                    0.065443               -1.0     0.192308         87.349398     24.723247                27.956989
+validate high_volume    CUSUM    spatial_recal (0.25, 1)      161         271     0.247232                    0.701177                0.0     0.432836        -35.542169      9.594096                72.043011
+validate      sparse       C1    temporal_only         3       96         168     0.732143                    0.825765                1.0     0.504065          0.000000      0.000000               100.000000
+validate      sparse       C1 spatial_same_thr         3       96         168     0.214286                    0.067943               -0.5     0.222222         91.772152     51.785714                29.268293
+validate      sparse       C1    spatial_recal         2       96         168     0.291667                    0.120206                0.0     0.306122         85.443038     44.047619                39.837398
+validate      sparse       C2    temporal_only         3       96         168     0.809524                    0.857123                2.0     0.602941          0.000000      0.000000               100.000000
+validate      sparse       C2 spatial_same_thr         3       96         168     0.273810                    0.104527                0.0     0.456522         87.804878     53.571429                33.823529
+validate      sparse       C2    spatial_recal         2       96         168     0.309524                    0.146338                0.0     0.442308         82.926829     50.000000                38.235294
+validate      sparse       C3    temporal_only         3       96         168     0.845238                    0.872802                3.0     0.647887          0.000000      0.000000               100.000000
+validate      sparse       C3 spatial_same_thr         3       96         168     0.297619                    0.125433                0.0     0.480000         85.628743     54.761905                35.211268
+validate      sparse       C3    spatial_recal         1       96         168     0.333333                    0.224734                1.0     0.535714         74.251497     51.190476                39.436620
+validate      sparse    CUSUM    temporal_only (0.25, 4)       96         168     0.571429                    0.595805                0.0     0.291667          0.000000      0.000000               100.000000
+validate      sparse    CUSUM spatial_same_thr (0.25, 4)       96         168     0.125000                    0.067943               -1.0     0.142857         88.596491     44.642857                21.875000
+validate      sparse    CUSUM    spatial_recal (0.25, 1)       96         168     0.297619                    0.606258                0.0     0.380000         -1.754386     27.380952                52.083333
+
+=== data/processed\spatial_results_sri_lanka_validate_imp10.csv ===
+   period       group detector          variant     param  n_units  n_episodes  sensitivity  false_alarms_per_unit_year  median_lead_weeks  share_early  fa_reduction_pct  sens_cost_pp  detections_retained_pct
+validate high_volume       C1    temporal_only         5       22          26     0.153846                    0.706984               -0.5     0.000000          0.000000      0.000000               100.000000
+validate high_volume       C1 spatial_same_thr         5       22          26     0.000000                    0.000000                NaN          NaN        100.000000     15.384615                 0.000000
+validate high_volume       C1    spatial_recal         2       22          26     0.038462                    0.068418               -3.0     0.000000         90.322581     11.538462                25.000000
+validate high_volume       C2    temporal_only         6       22          26     0.076923                    0.889432               -1.0     0.000000          0.000000      0.000000               100.000000
+validate high_volume       C2 spatial_same_thr         6       22          26     0.000000                    0.000000                NaN          NaN        100.000000      7.692308                 0.000000
+validate high_volume       C2    spatial_recal         2       22          26     0.038462                    0.068418               -4.0     0.000000         92.307692      3.846154                50.000000
+validate high_volume       C3    temporal_only         8       22          26     0.115385                    0.889432                0.0     0.333333          0.000000      0.000000               100.000000
+validate high_volume       C3 spatial_same_thr         8       22          26     0.000000                    0.000000                NaN          NaN        100.000000     11.538462                 0.000000
+validate high_volume       C3    spatial_recal         1       22          26     0.153846                    0.068418               -3.5     0.000000         92.307692     -3.846154               133.333333
+validate high_volume    CUSUM    temporal_only (0.25, 4)       22          26     0.076923                    0.615760               -5.0     0.000000          0.000000      0.000000               100.000000
+validate high_volume    CUSUM spatial_same_thr (0.25, 4)       22          26     0.000000                    0.022806                NaN          NaN         96.296296      7.692308                 0.000000
+validate high_volume    CUSUM    spatial_recal (0.25, 5)       22          26     0.000000                    0.000000                NaN          NaN        100.000000      7.692308                 0.000000
+validate      sparse       C1    temporal_only         4        3           5     0.400000                    0.000000                0.5     0.500000               NaN      0.000000               100.000000
+validate      sparse       C1 spatial_same_thr         4        3           5     0.000000                    0.000000                NaN          NaN               NaN     40.000000                 0.000000
+validate      sparse       C1    spatial_recal         2        3           5     0.000000                    0.000000                NaN          NaN               NaN     40.000000                 0.000000
+validate      sparse       C2    temporal_only         5        3           5     0.400000                    0.167244                0.5     0.500000          0.000000      0.000000               100.000000
+validate      sparse       C2 spatial_same_thr         5        3           5     0.000000                    0.000000                NaN          NaN        100.000000     40.000000                 0.000000
+validate      sparse       C2    spatial_recal         2        3           5     0.000000                    0.000000                NaN          NaN        100.000000     40.000000                 0.000000
+validate      sparse       C3    temporal_only         8        3           5     0.400000                    0.167244                0.0     0.000000          0.000000      0.000000               100.000000
+validate      sparse       C3 spatial_same_thr         8        3           5     0.000000                    0.000000                NaN          NaN        100.000000     40.000000                 0.000000
+validate      sparse       C3    spatial_recal         1        3           5     0.000000                    0.000000                NaN          NaN        100.000000     40.000000                 0.000000
+validate      sparse    CUSUM    temporal_only (0.25, 5)        3           5     0.400000                    0.167244               -0.5     0.000000          0.000000      0.000000               100.000000
+validate      sparse    CUSUM spatial_same_thr (0.25, 5)        3           5     0.000000                    0.000000                NaN          NaN        100.000000     40.000000                 0.000000
+validate      sparse    CUSUM    spatial_recal  (0.5, 1)        3           5     0.200000                    0.000000               -1.0     0.000000        100.000000     20.000000                50.000000

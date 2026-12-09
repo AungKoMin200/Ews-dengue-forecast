@@ -1,0 +1,30 @@
+country: brazil
+iso3: BRA
+disease: dengue
+admin_level: 2            # municipality
+week_convention: "OpenDengue calendar_start_date (week start)"
+case_definition: "Probable (as labelled in OpenDengue V1.3)"
+sources:
+  cases:
+    name: OpenDengue V1.3 spatial extract
+    url: https://github.com/OpenDengue/master-repo/raw/main/data/releases/V1.3/Spatial_extract_V1_3.zip
+    file: data/raw/brazil/Spatial_extract_V1_3.zip
+    filter: {adm_0_name: BRAZIL, T_res: Week}
+  boundaries:
+    name: AlertaDengue muni_br.gpkg
+    file: data/raw/brazil/muni_br.gpkg
+    key: code_muni
+  population:
+    name: AlertaDengue poptcu2010-2022_rgi.csv
+    file: data/raw/brazil/poptcu2010-2022_rgi.csv
+    key: CODMUN7
+    last_year: 2022
+  climate:
+    name: ERA5-Land (CDS)
+    status: not_yet_obtained
+spatial_subset:   # chosen by the project team after the Step 2 coverage check
+  states: [SAO PAULO, GOIAS, RIO DE JANEIRO]     # names as in OpenDengue adm_1_name
+  abbrev: [SP, GO, RJ]                           # as in muni_br.gpkg abbrev_state
+  note: Espirito Santo dropped (data ends 2020); Parana dropped (24% missing in training)
+splits: {train: [2013, 2018], validate: [2019, 2020], test: [2022, 2023], stress: [2024, 2024]}
+boundary_id_col: code_muni

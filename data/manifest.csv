@@ -1,0 +1,8 @@
+file,source,url,version,download_date,sha256,produced_by
+data\raw\brazil\Spatial_extract_V1_3.zip,OpenDengue V1.3 spatial extract,https://github.com/OpenDengue/master-repo/raw/main/data/releases/V1.3/Spatial_extract_V1_3.zip,,2026-11-10,69f6f798bc732cf453e405725a1dab2faf595c37bc7b688e783f65ad2dd1e780,src/ingest/manifest.py:download
+data\raw\brazil\Spatial_extract_V1_3.zip,OpenDengue V1.3 spatial extract,https://github.com/OpenDengue/master-repo/raw/main/data/releases/V1.3/Spatial_extract_V1_3.zip,,2026-11-10,69f6f798bc732cf453e405725a1dab2faf595c37bc7b688e783f65ad2dd1e780,src/ingest/manifest.py:download
+data\raw\brazil\muni_br.gpkg,AlertaDengue muni_br.gpkg,,,2026-11-10,976ead54c3fb05bbaaee96f626e789b8981cb31a3c7465cd88e0f9920215360d,manual
+data\raw\brazil\poptcu2010-2022_rgi.csv,AlertaDengue poptcu2010-2022_rgi.csv,,,2026-11-10,d72e34610fd324f31d529f95a1fdbf95dd078afae9c359750fdb9a0f5b8e5ca7,manual
+data\raw\sri_lanka\srilanka_weekly_dengue_by_district.csv,denguedatahub srilanka_weekly_dengue_by_district,,,2026-11-10,dfc21d7378486a7256554ffe6dc813cf634629717280eae533488e40408262b7,manual
+data\raw\sri_lanka\srilanka_weekly_dengue_by_district.csv,denguedatahub srilanka_weekly_dengue_by_district,,,2026-11-10,dfc21d7378486a7256554ffe6dc813cf634629717280eae533488e40408262b7,manual
+data\raw\sri_lanka\geoBoundaries-LKA-ADM2.geojson,geoBoundaries gbOpen LKA ADM2,,,2026-11-10,47b5ae26225e62052686b6a7ab1dadcaab96d7b968f618b752151f4dc8943a4d,manual

@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>No role - EWS</title>
+<style>body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f1f3f5;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}
+div{background:#fff;padding:28px 32px;border-radius:10px;box-shadow:0 2px 12px #0002;max-width:420px}button{padding:8px 14px}</style></head><body>
+<div><h2>No dashboard role</h2>
+<p>You are signed in as <b>{{ user.username }}</b>, but your account has no role yet. Ask an administrator to add you to one of the groups
+<b>viewer</b>, <b>health_officer</b> or <b>administrator</b>.</p>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form></div></body></html>

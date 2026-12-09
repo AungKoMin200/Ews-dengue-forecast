@@ -1,0 +1,20 @@
+country: sri_lanka
+iso3: LKA
+disease: dengue
+admin_level: 2            # district
+week_convention: "week start date; verify same weekday as Brazil"
+case_definition: "Largely suspected cases (MoH weekly reports, scraped)"
+sources:
+  cases:
+    name: denguedatahub srilanka_weekly_dengue_by_district
+    file: data/raw/sri_lanka/srilanka_weekly_dengue_by_district.csv
+  boundaries:
+    name: geoBoundaries gbOpen LKA ADM2
+    file: data/raw/sri_lanka/geoBoundaries-LKA-ADM2.geojson
+    status: checked_25_districts
+  population: {status: not_yet_found}
+  climate: {status: not_yet_obtained}
+splits: {train: [2007, 2019], validate: [2020, 2021], test: [2022, 2026]}
+prep:
+  name_map: {Hambanthota: Hambantota, NuwaraEliya: "Nuwara Eliya"}   # spelling only
+  merge_into: {Kalmune: Ampara}   # Kalmunai health division has no polygon; summed into Ampara (documented in report)

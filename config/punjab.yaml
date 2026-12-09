@@ -1,0 +1,10 @@
+country: india_punjab
+iso3: IND
+disease: dengue
+admin_level: 2            # district (23 incl. Malerkotla)
+role: transfer_readiness_demo   # NO accuracy claims
+sources:
+  cases: {status: restricted, note: "log every access attempt in docs/punjab_access_log.md"}
+  boundaries: {name: DataMeet / geoBoundaries IND ADM2, status: not_yet_checked}
+  population: {status: not_yet_found}
+  climate: {name: imdlib / ERA5-Land, status: not_yet_obtained}

@@ -1,0 +1,51 @@
+{
+ "1": {
+  "params": {
+   "max_depth": 6,
+   "learning_rate": 0.05,
+   "max_iter": 300,
+   "min_samples_leaf": 100
+  },
+  "resid_q": [
+   -1.1038447119970112,
+   0.8449420215706166
+  ]
+ },
+ "2": {
+  "params": {
+   "max_depth": 6,
+   "learning_rate": 0.05,
+   "max_iter": 300,
+   "min_samples_leaf": 100
+  },
+  "resid_q": [
+   -1.2558733082851123,
+   0.9261575903410786
+  ]
+ },
+ "3": {
+  "params": {
+   "max_depth": 6,
+   "learning_rate": 0.05,
+   "max_iter": 300,
+   "min_samples_leaf": 100
+  },
+  "resid_q": [
+   -1.3664652386778395,
+   1.0344869390442477
+  ]
+ },
+ "4": {
+  "params": {
+   "max_depth": null,
+   "max_leaf_nodes": 15,
+   "learning_rate": 0.03,
+   "max_iter": 500,
+   "min_samples_leaf": 100
+  },
+  "resid_q": [
+   -1.4736043785708943,
+   1.117780632058407
+  ]
+ }
+}

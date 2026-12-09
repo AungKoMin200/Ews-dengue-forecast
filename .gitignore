@@ -1,0 +1,1 @@
+.venv/echo __pycache__/echo *.pycecho .pytest_cache/echo *.txtecho .envecho data/raw/echo data/processed/echo db.sqlite3

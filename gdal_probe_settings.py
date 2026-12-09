@@ -1,0 +1,1 @@
+GDAL_LIBRARY_PATH = r"C:\Users\hiii\AppData\Local\Programs\OSGeo4W\bin\gdal313.dll"

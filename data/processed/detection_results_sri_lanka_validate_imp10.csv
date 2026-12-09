@@ -1,0 +1,15 @@
+period,group,detector,setting,param,n_units,n_episodes,sensitivity,false_alarms_per_unit_year,median_lead_weeks,share_early
+validate,high_volume,C1,standard,3.0,22,26,0.19230769230769232,2.508653846153846,0.0,0.0
+validate,high_volume,C1,calibrated,5,22,26,0.15384615384615385,0.7069842657342658,-0.5,0.0
+validate,high_volume,C2,standard,3.0,22,26,0.23076923076923078,2.622683566433566,0.0,0.16666666666666666
+validate,high_volume,C2,calibrated,6,22,26,0.07692307692307693,0.8894318181818182,-1.0,0.0
+validate,high_volume,C3,standard,2.0,22,26,0.3076923076923077,2.53145979020979,0.0,0.25
+validate,high_volume,C3,calibrated,8,22,26,0.11538461538461539,0.8894318181818182,0.0,0.3333333333333333
+validate,high_volume,CUSUM,calibrated,"k=0.25,h=4",22,26,0.07692307692307693,0.6157604895104895,-5.0,0.0
+validate,sparse,C1,standard,3.0,3,5,0.4,0.3344871794871795,0.5,0.5
+validate,sparse,C1,calibrated,4,3,5,0.4,0.0,0.5,0.5
+validate,sparse,C2,standard,3.0,3,5,0.4,0.5017307692307693,0.5,0.5
+validate,sparse,C2,calibrated,5,3,5,0.4,0.16724358974358974,0.5,0.5
+validate,sparse,C3,standard,2.0,3,5,0.4,1.1707051282051282,0.5,0.5
+validate,sparse,C3,calibrated,8,3,5,0.4,0.16724358974358974,0.0,0.0
+validate,sparse,CUSUM,calibrated,"k=0.25,h=5",3,5,0.4,0.16724358974358974,-0.5,0.0
